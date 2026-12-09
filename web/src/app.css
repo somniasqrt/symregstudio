@@ -66,8 +66,10 @@
   grid-template-columns: 260px minmax(0, 1fr) 320px;
 }
 
-.tabs button {
+.tabs a {
+  display: inline-block;
   padding: 6px 14px;
+  text-decoration: none;
   border: 1px solid transparent;
   border-radius: 8px;
   background: none;
@@ -76,12 +78,12 @@
   cursor: pointer;
 }
 
-.tabs button:hover {
+.tabs a:hover {
   color: var(--text);
   border-color: var(--line);
 }
 
-.tabs button[aria-selected="true"] {
+.tabs a.active {
   color: var(--text);
   border-color: var(--line);
   background: var(--surface);

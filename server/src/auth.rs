@@ -10,6 +10,7 @@ use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use chrono::{Local, Timelike};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 use crate::{ApiError, Shared};
 
@@ -87,7 +88,7 @@ fn verify_password(password: &str, hash: &str) -> bool {
         .unwrap_or(false)
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, ToSchema)]
 pub struct User {
     pub id: i64,
     name: String,
@@ -179,13 +180,24 @@ fn user_by_id(state: &Shared, id: i64) -> User {
         .expect("user exists")
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct RegisterRequest {
     name: String,
     email: String,
     password: String,
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/register",
+    tag = "auth",
+    request_body = RegisterRequest,
+    responses(
+        (status = 200, description = "Акаунт створено, сесію встановлено в cookie", body = User),
+        (status = 400, description = "Некоректні дані", body = String),
+        (status = 409, description = "Пошта вже зайнята", body = String)
+    )
+)]
 pub async fn register(
     State(state): State<Shared>,
     jar: CookieJar,
@@ -219,7 +231,7 @@ pub async fn register(
     Ok((jar, Json(user_by_id(&state, id))))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct LoginRequest {
     email: String,
     password: String,
@@ -227,6 +239,16 @@ pub struct LoginRequest {
     remember: bool,
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/login",
+    tag = "auth",
+    request_body = LoginRequest,
+    responses(
+        (status = 200, description = "Вхід виконано, сесію встановлено в cookie", body = User),
+        (status = 401, description = "Невірна пошта або пароль", body = String)
+    )
+)]
 pub async fn login(
     State(state): State<Shared>,
     jar: CookieJar,
@@ -254,6 +276,12 @@ pub async fn login(
     }
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/logout",
+    tag = "auth",
+    responses((status = 204, description = "Сесію завершено"))
+)]
 pub async fn logout(State(state): State<Shared>, jar: CookieJar) -> (CookieJar, StatusCode) {
     if let Some(cookie) = jar.get(SESSION_COOKIE) {
         let _ = state.db.lock().unwrap().execute(
@@ -267,17 +295,33 @@ pub async fn logout(State(state): State<Shared>, jar: CookieJar) -> (CookieJar, 
     )
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/me",
+    tag = "auth",
+    responses(
+        (status = 200, description = "Поточний користувач", body = User),
+        (status = 401, description = "Потрібно увійти", body = String)
+    ),
+    security(("session" = []))
+)]
 pub async fn me(State(state): State<Shared>, jar: CookieJar) -> Result<Json<User>, ApiError> {
     require_user(&state, &jar).map(Json)
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct Greeting {
     title: String,
     text: String,
     logged_in: bool,
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/greeting",
+    tag = "auth",
+    responses((status = 200, description = "Привітання залежно від часу доби та сесії", body = Greeting))
+)]
 pub async fn greeting(State(state): State<Shared>, jar: CookieJar) -> Json<Greeting> {
     let hour = Local::now().hour();
     let part = match hour {
@@ -317,7 +361,7 @@ pub async fn greeting(State(state): State<Shared>, jar: CookieJar) -> Json<Greet
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct AdminUser {
     id: i64,
     name: String,
@@ -327,6 +371,17 @@ pub struct AdminUser {
     runs: i64,
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/admin/users",
+    tag = "admin",
+    responses(
+        (status = 200, description = "Список користувачів", body = Vec<AdminUser>),
+        (status = 401, description = "Потрібно увійти", body = String),
+        (status = 403, description = "Лише для адміністратора", body = String)
+    ),
+    security(("session" = []))
+)]
 pub async fn admin_users(
     State(state): State<Shared>,
     jar: CookieJar,
@@ -357,6 +412,19 @@ pub async fn admin_users(
     Ok(Json(users))
 }
 
+#[utoipa::path(
+    delete,
+    path = "/api/admin/users/{id}",
+    tag = "admin",
+    params(("id" = i64, Path, description = "Ідентифікатор користувача")),
+    responses(
+        (status = 204, description = "Користувача видалено"),
+        (status = 400, description = "Не можна видалити власний акаунт", body = String),
+        (status = 403, description = "Лише для адміністратора", body = String),
+        (status = 404, description = "Користувача не знайдено", body = String)
+    ),
+    security(("session" = []))
+)]
 pub async fn admin_delete_user(
     State(state): State<Shared>,
     jar: CookieJar,
@@ -382,7 +450,7 @@ pub async fn admin_delete_user(
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct SavedRun {
     id: i64,
     dataset: String,
@@ -394,7 +462,7 @@ pub struct SavedRun {
     created_at: i64,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct SaveRequest {
     dataset: String,
     latex: String,
@@ -402,9 +470,20 @@ pub struct SaveRequest {
     complexity: i64,
     generations: i64,
     models: i64,
+    #[schema(value_type = Object)]
     snapshot: serde_json::Value,
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/history",
+    tag = "history",
+    responses(
+        (status = 200, description = "Останні 50 збережених запусків", body = Vec<SavedRun>),
+        (status = 401, description = "Потрібно увійти", body = String)
+    ),
+    security(("session" = []))
+)]
 pub async fn history(
     State(state): State<Shared>,
     jar: CookieJar,
@@ -436,6 +515,18 @@ pub async fn history(
     Ok(Json(runs))
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/history/{id}",
+    tag = "history",
+    params(("id" = i64, Path, description = "Ідентифікатор збереженого запуску")),
+    responses(
+        (status = 200, description = "Повний знімок запуску", body = Object),
+        (status = 401, description = "Потрібно увійти", body = String),
+        (status = 404, description = "Запуск не знайдено", body = String)
+    ),
+    security(("session" = []))
+)]
 pub async fn history_item(
     State(state): State<Shared>,
     jar: CookieJar,
@@ -459,6 +550,18 @@ pub async fn history_item(
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/history",
+    tag = "history",
+    request_body = SaveRequest,
+    responses(
+        (status = 201, description = "Запуск збережено"),
+        (status = 400, description = "Похибка має бути скінченною", body = String),
+        (status = 401, description = "Потрібно увійти", body = String)
+    ),
+    security(("session" = []))
+)]
 pub async fn save_run(
     State(state): State<Shared>,
     jar: CookieJar,

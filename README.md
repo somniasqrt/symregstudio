@@ -31,15 +31,6 @@ datasets/  приклади CSV для Workspace
 
 ## API
 
-| Запит | Опис |
-|---|---|
-| `POST /api/runs` | створити запуск |
-| `POST /api/runs/{id}/step` | виконати n поколінь, повернути фронт моделей і прогрес |
-| `DELETE /api/runs/{id}` | видалити запуск |
-| `POST /api/register`, `/api/login`, `/api/logout` | обліковий запис і сесія |
-| `GET /api/me` | поточний користувач |
-| `GET /api/greeting` | привітання для головної сторінки |
-| `GET`, `POST /api/history` | список і збереження запусків |
-| `GET /api/history/{id}` | один збережений запуск |
-| `GET /api/admin/users` | список користувачів (лише адміністратор) |
-| `DELETE /api/admin/users/{id}` | видалити користувача (лише адміністратор) |
+Інтерактивна документація (Swagger UI): `http://localhost:5173/swagger/`. Специфікація OpenAPI: `/api/openapi.json`.
+
+Захищені маршрути використовують cookie `session`. Після входу через `/api/login` у Swagger UI запити з кнопки «Try it out» надсилаються вже з нею.

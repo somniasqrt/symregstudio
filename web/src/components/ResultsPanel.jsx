@@ -1,60 +1,53 @@
-import { useState } from "react";
+import { NavLink, Navigate, Route, Routes } from "react-router";
 import ModelPlot from "./ModelPlot.jsx";
 import FormulaView from "./FormulaView.jsx";
 import HistoryPanel from "./HistoryPanel.jsx";
+import SavedRunRoute from "./SavedRunRoute.jsx";
 import ProgressChart from "./ProgressChart.jsx";
 import ParetoChart from "./ParetoChart.jsx";
 
 const TABS = [
-  { id: "plot", label: "Графік" },
-  { id: "formula", label: "Формула" },
-  { id: "pareto", label: "Парето" },
-  { id: "progress", label: "Прогрес" },
-  { id: "history", label: "Історія" },
+  { path: "/plot", label: "Графік" },
+  { path: "/formula", label: "Формула" },
+  { path: "/pareto", label: "Парето" },
+  { path: "/progress", label: "Прогрес" },
+  { path: "/history", label: "Історія" },
 ];
 
 function ResultsPanel({ dataset, models, knee, selected, history, controls, onOpenSaved }) {
-  const [tab, setTab] = useState("plot");
   const outputName = dataset ? dataset.header[dataset.header.length - 1] : "y";
 
   return (
     <section className="ws-main" aria-label="Результати">
-      <div className="tabs" role="tablist">
+      <nav className="tabs" aria-label="Вкладки результатів">
         {TABS.map(function (t) {
           return (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={function () {
-                setTab(t.id);
-              }}
-            >
+            <NavLink key={t.path} to={t.path}>
               {t.label}
-            </button>
+            </NavLink>
           );
         })}
-      </div>
+      </nav>
 
-      <div className="ws-panel" role="tabpanel">
-        {tab === "plot" &&
-          (dataset ? (
-            <ModelPlot dataset={dataset} models={models} knee={knee} selected={selected} />
-          ) : (
-            <p className="meta empty-hint">Завантажте датасет справа: CSV-файл або дані з API.</p>
-          ))}
-        {tab === "formula" && <FormulaView model={models[selected]} outputName={outputName} />}
-        {tab === "pareto" && <ParetoChart models={models} knee={knee} selected={selected} />}
-        {tab === "progress" && <ProgressChart history={history} />}
-        {tab === "history" && (
-          <HistoryPanel
-            onOpen={function (snapshot) {
-              onOpenSaved(snapshot);
-              setTab("plot");
-            }}
+      <div className="ws-panel">
+        <Routes>
+          <Route
+            path="/plot"
+            element={
+              dataset ? (
+                <ModelPlot dataset={dataset} models={models} knee={knee} selected={selected} />
+              ) : (
+                <p className="meta empty-hint">Завантажте датасет справа: CSV-файл або дані з API.</p>
+              )
+            }
           />
-        )}
+          <Route path="/formula" element={<FormulaView model={models[selected]} outputName={outputName} />} />
+          <Route path="/pareto" element={<ParetoChart models={models} knee={knee} selected={selected} />} />
+          <Route path="/progress" element={<ProgressChart history={history} />} />
+          <Route path="/history" element={<HistoryPanel />} />
+          <Route path="/history/:id" element={<SavedRunRoute onOpen={onOpenSaved} />} />
+          <Route path="*" element={<Navigate to="/plot" replace />} />
+        </Routes>
       </div>
 
       {controls}

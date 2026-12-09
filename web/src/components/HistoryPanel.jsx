@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import Formula from "./Formula.jsx";
 import Loader from "./Loader.jsx";
 import { formatNumber } from "../chart.js";
-import { getHistory, getHistoryItem } from "../studioApi.js";
+import { getHistory } from "../studioApi.js";
 
-function HistoryPanel({ onOpen }) {
+function HistoryPanel() {
   const [status, setStatus] = useState("loading");
   const [runs, setRuns] = useState([]);
   const [error, setError] = useState("");
@@ -21,14 +22,6 @@ function HistoryPanel({ onOpen }) {
       });
   }, []);
 
-  async function open(id) {
-    try {
-      onOpen(await getHistoryItem(id));
-    } catch (e) {
-      setError(e.message);
-    }
-  }
-
   if (status === "loading") {
     return <Loader text="Завантаження історії..." />;
   }
@@ -41,15 +34,14 @@ function HistoryPanel({ onOpen }) {
 
   return (
     <ul className="history-list">
-      {error && <li className="error-msg">{error}</li>}
       {runs.map(function (run) {
         return (
           <li className="history-item" key={run.id}>
             <div className="history-head">
               <Formula latex={run.latex} />
-              <button className="btn btn-small" type="button" onClick={function () { open(run.id); }}>
+              <Link className="btn btn-small" to={"/history/" + run.id}>
                 Відкрити
-              </button>
+              </Link>
             </div>
             <p className="meta">
               {run.dataset} · найкраща модель: похибка {formatNumber(run.fitness)} · складність {run.complexity} · моделей на

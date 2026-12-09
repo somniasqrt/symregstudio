@@ -1,4 +1,5 @@
 mod auth;
+mod docs;
 mod latex;
 
 use std::collections::HashMap;
@@ -15,6 +16,7 @@ use distill_core::config::{Config, Fitness};
 use distill_core::dataset::Dataset;
 use distill_core::engine::Engine;
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 struct Run {
     owner: i64,
@@ -32,14 +34,14 @@ struct AppState {
 type Shared = Arc<AppState>;
 type ApiError = (StatusCode, String);
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 struct CreateRun {
     header: Vec<String>,
     rows: Vec<Vec<f64>>,
     params: Params,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 struct Params {
     population: usize,
     tournament: usize,
@@ -51,18 +53,18 @@ struct Params {
     seed: Option<u64>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 struct Created {
     id: u64,
     seed: u64,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 struct StepRequest {
     n: usize,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 struct Point {
     generation: usize,
     best: f64,
@@ -70,7 +72,7 @@ struct Point {
     front_mean: f64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 struct ModelOut {
     latex: String,
     formula: String,
@@ -79,7 +81,7 @@ struct ModelOut {
     predictions: Vec<f64>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 struct StepResponse {
     generation: usize,
     done: bool,
@@ -108,6 +110,7 @@ async fn main() {
         .route("/api/history/{id}", get(auth::history_item))
         .route("/api/admin/users", get(auth::admin_users))
         .route("/api/admin/users/{id}", delete(auth::admin_delete_user))
+        .merge(docs::swagger())
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
@@ -117,6 +120,18 @@ async fn main() {
     axum::serve(listener, app).await.unwrap();
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/runs",
+    tag = "runs",
+    request_body = CreateRun,
+    responses(
+        (status = 200, description = "Запуск створено", body = Created),
+        (status = 400, description = "Некоректні дані або параметри", body = String),
+        (status = 401, description = "Потрібно увійти", body = String)
+    ),
+    security(("session" = []))
+)]
 async fn create_run(
     State(state): State<Shared>,
     jar: CookieJar,
@@ -175,6 +190,20 @@ async fn create_run(
     Ok(Json(Created { id, seed }))
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/runs/{id}/step",
+    tag = "runs",
+    params(("id" = u64, Path, description = "Ідентифікатор запуску")),
+    request_body = StepRequest,
+    responses(
+        (status = 200, description = "Результат після n поколінь", body = StepResponse),
+        (status = 401, description = "Потрібно увійти", body = String),
+        (status = 403, description = "Запуск належить іншому користувачу", body = String),
+        (status = 404, description = "Запуск не знайдено", body = String)
+    ),
+    security(("session" = []))
+)]
 async fn step_run(
     State(state): State<Shared>,
     jar: CookieJar,
@@ -232,6 +261,19 @@ async fn step_run(
     Ok(Json(response))
 }
 
+#[utoipa::path(
+    delete,
+    path = "/api/runs/{id}",
+    tag = "runs",
+    params(("id" = u64, Path, description = "Ідентифікатор запуску")),
+    responses(
+        (status = 204, description = "Запуск видалено"),
+        (status = 401, description = "Потрібно увійти", body = String),
+        (status = 403, description = "Запуск належить іншому користувачу", body = String),
+        (status = 404, description = "Запуск не знайдено", body = String)
+    ),
+    security(("session" = []))
+)]
 async fn delete_run(
     State(state): State<Shared>,
     jar: CookieJar,
