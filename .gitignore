@@ -1,0 +1,4 @@
+target/
+database.db
+.DS_Store
+web/.vite/deps/

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace — SymRegStudio</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до вмісту</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="img/logo.svg" alt="" width="28" height="28">
+      <span>SymRegStudio</span>
+    </a>
+    <nav class="main-nav" aria-label="Головна навігація">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="workspace.html" aria-current="page">Workspace</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="admin.html">Admin</a></li>
+      </ul>
+    </nav>
+    <div class="header-tools">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Змінити тему">
+        <img src="img/theme.svg" alt="">
+      </button>
+      <div class="user-menu" id="user-menu-root">
+        <a class="icon-btn" href="login.html" aria-label="Увійти">
+          <img src="img/user.svg" alt="">
+        </a>
+      </div>
+      <button class="icon-btn" id="settings-btn" type="button" aria-label="Налаштування">
+        <img src="img/settings.svg" alt="">
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="workspace-root" class="workspace">
+      <noscript>Для роботи Workspace потрібен JavaScript.</noscript>
+    </div>
+  </main>
+  <script type="module" src="/src/main.jsx"></script>
+  <script type="module" src="/src/userMenu.jsx"></script>
+</body>
+</html>

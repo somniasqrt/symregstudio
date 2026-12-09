@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Реєстрація — SymRegStudio</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до вмісту</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="img/logo.svg" alt="" width="28" height="28">
+      <span>SymRegStudio</span>
+    </a>
+    <nav class="main-nav" aria-label="Головна навігація">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="workspace.html">Workspace</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="admin.html">Admin</a></li>
+      </ul>
+    </nav>
+    <div class="header-tools">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Змінити тему">
+        <img src="img/theme.svg" alt="">
+      </button>
+      <div class="user-menu" id="user-menu-root">
+        <a class="icon-btn" href="login.html" aria-label="Увійти">
+          <img src="img/user.svg" alt="">
+        </a>
+      </div>
+      <button class="icon-btn" id="settings-btn" type="button" aria-label="Налаштування">
+        <img src="img/settings.svg" alt="">
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="auth-page">
+    <section class="auth-card" aria-labelledby="register-title">
+      <h1 id="register-title">Реєстрація</h1>
+      <form id="register-form" action="#" method="post" novalidate>
+        <div class="field">
+          <label for="reg-name">Ім'я</label>
+          <input type="text" id="reg-name" name="name" placeholder="Як до вас звертатись" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="reg-email">Пошта</label>
+          <input type="email" id="reg-email" name="email" placeholder="example@gmail.com"
+                 autocomplete="email" required aria-describedby="reg-email-error">
+          <p class="error-msg" id="reg-email-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="reg-password">Пароль</label>
+          <input type="password" id="reg-password" name="password" placeholder="Щонайменше 8 символів"
+                 autocomplete="new-password" required minlength="8" aria-describedby="reg-password-error">
+          <p class="error-msg" id="reg-password-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="reg-password2">Повторіть пароль</label>
+          <input type="password" id="reg-password2" name="password2" autocomplete="new-password"
+                 required aria-describedby="reg-password2-error">
+          <p class="error-msg" id="reg-password2-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="reg-occupation">Хто ви</label>
+          <select id="reg-occupation" name="occupation">
+            <option value="student">Студент</option>
+            <option value="researcher">Дослідник</option>
+            <option value="teacher">Викладач</option>
+            <option value="other">Інше</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" name="terms" required>
+            Погоджуюсь з умовами використання
+          </label>
+        </div>
+        <p class="error-msg" id="register-msg" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Створити акаунт</button>
+      </form>
+      <p class="auth-alt">Вже маєте акаунт? <a href="login.html">Увійти</a></p>
+    </section>
+  </main>
+  <script type="module" src="/src/userMenu.jsx"></script>
+</body>
+</html>

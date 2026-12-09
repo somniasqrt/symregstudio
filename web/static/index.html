@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SymRegStudio — символьна регресія в браузері</title>
+  <meta name="description" content="Документація та робочий простір для алгоритму символьної регресії на основі генетичного програмування.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до вмісту</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="img/logo.svg" alt="" width="28" height="28">
+      <span>SymRegStudio</span>
+    </a>
+    <nav class="main-nav" aria-label="Головна навігація">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="workspace.html">Workspace</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="admin.html">Admin</a></li>
+      </ul>
+    </nav>
+    <div class="header-tools">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Змінити тему">
+        <img src="img/theme.svg" alt="">
+      </button>
+      <div class="user-menu" id="user-menu-root">
+        <a class="icon-btn" href="login.html" aria-label="Увійти">
+          <img src="img/user.svg" alt="">
+        </a>
+      </div>
+      <button class="icon-btn" id="settings-btn" type="button" aria-label="Налаштування">
+        <img src="img/settings.svg" alt="">
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <svg class="hero-curve" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,200 C120,40 220,40 320,150 S520,250 620,120 S820,10 1000,90"/>
+        <path d="M0,210 C140,70 230,60 330,160 S540,230 640,130 S840,40 1000,110"/>
+      </svg>
+      <h1 id="hero-title">SymRegStudio</h1>
+      <p>Знаходить формулу заданої моделі, завантажте дані, і генетичний алгоритм шукатиме вираз, що їх пояснює</p>
+      <div id="greeting-root"></div>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-arrow" href="workspace.html">Спробувати</a>
+        <a class="btn" href="docs.html">Документація</a>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="stages-title">
+      <h2 class="section-title" id="stages-title">Як працює алгоритм</h2>
+      <p class="section-lead">Популяція дерев виразів проходить цикл з чотирьох етапів. Натисніть на етап, щоб прочитати про нього в документації.</p>
+      <div class="stages-card">
+        <div class="stages-scroll">
+          <img src="img/stages.svg" width="740" height="150" usemap="#stages-map"
+               alt="Схема: ініціалізація, оцінка, відбір, варіація, далі наступне покоління">
+        </div>
+        <map name="stages-map">
+          <area shape="rect" coords="20,30,170,110" href="docs.html#init" alt="Ініціалізація популяції">
+          <area shape="rect" coords="200,30,350,110" href="docs.html#fitness" alt="Оцінка придатності">
+          <area shape="rect" coords="380,30,530,110" href="docs.html#selection" alt="Відбір">
+          <area shape="rect" coords="560,30,710,110" href="docs.html#variation" alt="Варіація">
+        </map>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>SymRegStudio лабораторний проект front-end - <a href="https://github.com/somniasqrt/distill">distill на GitHub</a></p>
+  </footer>
+  <script type="module" src="/src/home.jsx"></script>
+  <script type="module" src="/src/userMenu.jsx"></script>
+</body>
+</html>
